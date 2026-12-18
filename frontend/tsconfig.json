@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@helix/integrated-table": ["../../helix/SDK/FRONTEND/integrated-table/index.ts"],
+      "@helix/user-access": ["../../helix/SDK/FRONTEND/user-access/index.ts"],
+      "vue": ["./node_modules/vue"],
+      "vue/*": ["./node_modules/vue/*"],
+      "vue-router": ["./node_modules/vue-router"],
+      "pinia": ["./node_modules/pinia"],
+      "ant-design-vue": ["./node_modules/ant-design-vue"],
+      "ant-design-vue/*": ["./node_modules/ant-design-vue/*"],
+      "@ant-design/icons-vue": ["./node_modules/@ant-design/icons-vue"],
+      "dayjs": ["./node_modules/dayjs"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts"]
+}

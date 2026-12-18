@@ -1,0 +1,30 @@
+# 本地凭据：含数据库口令，禁止提交
+.env.dev.local
+.env.*.local
+
+# 后端构建产物
+backend/target/
+*.class
+
+# 前端依赖与构建产物
+frontend/node_modules/
+frontend/node_modules.broken/
+frontend/dist/
+frontend/.vite/
+
+# 编辑器与系统
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*:Zone.Identifier
+
+# Python cache
+ops/__pycache__/
+*.pyc
+
+# Workspace instructions and backups
+AGENTS.md
+AGENTS.md.bak.*
+CLAUDE.md
+GEMINI.md

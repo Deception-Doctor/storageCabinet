@@ -1,0 +1,157 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="warehouse-material" author="warehouse">
+        <createTable tableName="material" remarks="物料当前库存主表">
+            <column name="id" type="BIGINT" autoIncrement="true" remarks="主键">
+                <constraints primaryKey="true" primaryKeyName="pk_material" nullable="false" />
+            </column>
+            <column name="name" type="VARCHAR(128)" remarks="物料名称">
+                <constraints nullable="false" />
+            </column>
+            <column name="type" type="VARCHAR(64)" remarks="物料类型">
+                <constraints nullable="false" />
+            </column>
+            <column name="quantity" type="INT" defaultValueNumeric="0" remarks="当前库存数量">
+                <constraints nullable="false" />
+            </column>
+            <column name="unit_price" type="DECIMAL(12,2)" remarks="单价（元），未维护时为空" />
+            <column name="total_price" type="DECIMAL(14,2)" remarks="总价格（元）=单价*当前库存，入库出库时重算" />
+            <column name="last_in_time" type="DATETIME" remarks="最近入库时间">
+                <constraints nullable="false" />
+            </column>
+            <column name="last_in_user" type="VARCHAR(64)" remarks="最近入库人">
+                <constraints nullable="false" />
+            </column>
+            <column name="last_out_time" type="DATETIME" remarks="最近出库时间，从未出库时为空" />
+            <column name="last_out_user" type="VARCHAR(64)" remarks="最近出库人，从未出库时为空" />
+            <column name="location" type="VARCHAR(255)" remarks="物料位置" />
+            <column name="supplier" type="VARCHAR(255)" remarks="供应商" />
+            <column name="created_at" type="DATETIME" defaultValueComputed="CURRENT_TIMESTAMP" remarks="创建时间">
+                <constraints nullable="false" />
+            </column>
+            <column name="updated_at" type="DATETIME" defaultValueComputed="CURRENT_TIMESTAMP" remarks="最后修改时间">
+                <constraints nullable="false" />
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="material" columnNames="name,type" constraintName="uk_material_name_type" />
+        <createIndex tableName="material" indexName="idx_material_type">
+            <column name="type" />
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="warehouse-stock-record" author="warehouse">
+        <createTable tableName="stock_record" remarks="出入库台账，只增不改">
+            <column name="id" type="BIGINT" autoIncrement="true" remarks="主键">
+                <constraints primaryKey="true" primaryKeyName="pk_stock_record" nullable="false" />
+            </column>
+            <column name="material_id" type="BIGINT" remarks="物料主键">
+                <constraints nullable="false" />
+            </column>
+            <column name="material_name" type="VARCHAR(128)" remarks="物料名称快照">
+                <constraints nullable="false" />
+            </column>
+            <column name="material_type" type="VARCHAR(64)" remarks="物料类型快照">
+                <constraints nullable="false" />
+            </column>
+            <column name="biz_type" type="VARCHAR(8)" remarks="IN 入库或 OUT 出库">
+                <constraints nullable="false" />
+            </column>
+            <column name="quantity" type="INT" remarks="本次数量">
+                <constraints nullable="false" />
+            </column>
+            <column name="unit_price" type="DECIMAL(12,2)" remarks="本次单价（元）" />
+            <column name="total_price" type="DECIMAL(14,2)" remarks="本次金额（元）" />
+            <column name="operator" type="VARCHAR(64)" remarks="操作人">
+                <constraints nullable="false" />
+            </column>
+            <column name="operate_time" type="DATETIME" remarks="操作时间">
+                <constraints nullable="false" />
+            </column>
+            <column name="customer" type="VARCHAR(255)" remarks="客户，出库时填写" />
+            <column name="supplier" type="VARCHAR(255)" remarks="供应商，入库时填写" />
+            <column name="location" type="VARCHAR(255)" remarks="物料位置快照" />
+            <column name="created_at" type="DATETIME" defaultValueComputed="CURRENT_TIMESTAMP" remarks="创建时间">
+                <constraints nullable="false" />
+            </column>
+        </createTable>
+        <createIndex tableName="stock_record" indexName="idx_stock_record_material_time">
+            <column name="material_id" />
+            <column name="operate_time" />
+        </createIndex>
+    </changeSet>
+
+    <!-- 细权限必须与 PermissionCapability 完全一致，否则权限组页面会判定目录不完整。 -->
+    <changeSet id="warehouse-permission-groups" author="warehouse">
+        <insert tableName="tb_permission_group">
+            <column name="code" value="menu:basic-info" />
+            <column name="name" value="基本信息" />
+            <column name="type" value="MENU" />
+        </insert>
+        <insert tableName="tb_permission_group">
+            <column name="code" value="menu:warehouse" />
+            <column name="name" value="仓库管理" />
+            <column name="type" value="MENU" />
+        </insert>
+        <insert tableName="tb_permission_group">
+            <column name="code" value="menu:stock-records" />
+            <column name="name" value="台账管理" />
+            <column name="type" value="MENU" />
+        </insert>
+        <insert tableName="tb_permission_group">
+            <column name="code" value="warehouse:in" />
+            <column name="name" value="入库操作" />
+            <column name="type" value="OPERATION" />
+        </insert>
+        <insert tableName="tb_permission_group">
+            <column name="code" value="warehouse:out" />
+            <column name="name" value="出库操作" />
+            <column name="type" value="OPERATION" />
+        </insert>
+    </changeSet>
+
+    <changeSet id="warehouse-permissions" author="warehouse">
+        <insert tableName="tb_permission">
+            <column name="code" value="menu:basic-info" />
+            <column name="name" value="基本信息" />
+        </insert>
+        <insert tableName="tb_permission">
+            <column name="code" value="menu:warehouse" />
+            <column name="name" value="仓库管理" />
+        </insert>
+        <insert tableName="tb_permission">
+            <column name="code" value="menu:stock-records" />
+            <column name="name" value="台账管理" />
+        </insert>
+        <insert tableName="tb_permission">
+            <column name="code" value="warehouse:in" />
+            <column name="name" value="入库操作" />
+        </insert>
+        <insert tableName="tb_permission">
+            <column name="code" value="warehouse:out" />
+            <column name="name" value="出库操作" />
+        </insert>
+    </changeSet>
+
+    <changeSet id="warehouse-group-permissions" author="warehouse">
+        <insert tableName="tb_group_permission">
+            <column name="group_code" value="menu:basic-info" />
+            <column name="permission_code" value="menu:basic-info" />
+        </insert>
+        <insert tableName="tb_group_permission">
+            <column name="group_code" value="menu:warehouse" />
+            <column name="permission_code" value="menu:warehouse" />
+        </insert>
+        <insert tableName="tb_group_permission">
+            <column name="group_code" value="menu:stock-records" />
+            <column name="permission_code" value="menu:stock-records" />
+        </insert>
+        <insert tableName="tb_group_permission">
+            <column name="group_code" value="warehouse:in" />
+            <column name="permission_code" value="warehouse:in" />
+        </insert>
+        <insert tableName="tb_group_permission">
+            <column name="group_code" value="warehouse:out" />
+            <column name="permission_code" value="warehouse:out" />
+        </insert>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: warehouse
+  profiles:
+    active: dev
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    parameters:
+      # 首次建库必须提供 BCrypt 密码摘要，SDK 的 preConditions 会校验格式。
+      bootstrap-admin-username: ${WAREHOUSE_ADMIN_USERNAME:admin}
+      bootstrap-admin-password-hash: ${WAREHOUSE_ADMIN_PASSWORD_HASH:}
+  datasource:
+    hikari:
+      connection-timeout: 5000
+      validation-timeout: 3000
+      data-source-properties:
+        connectTimeout: 5000
+        socketTimeout: 10000
+  data:
+    redis:
+      host: ${WAREHOUSE_REDIS_HOST:127.0.0.1}
+      port: ${WAREHOUSE_REDIS_PORT:6379}
+      password: ${WAREHOUSE_REDIS_PASSWORD:}
+      # 与 helix（0/base、1/dev）分库，避免会话键空间互相污染。
+      database: ${WAREHOUSE_REDIS_DATABASE:2}
+      timeout: 3s
+      connect-timeout: 3s
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    default-statement-timeout: 10
+    cache-enabled: false
+
+server:
+  # 与 helix-core（8080）区分，前端代理指向这里。
+  port: ${WAREHOUSE_PORT:8081}
+
+# 用户权限 SDK 固定读取 helix.security 前缀，issuer 与 helix 区分以免令牌互认。
+helix:
+  security:
+    jwt-secret: ${WAREHOUSE_JWT_SECRET:}
+    issuer: warehouse
+    access-seconds: ${WAREHOUSE_ACCESS_SECONDS:259200}
+    refresh-seconds: ${WAREHOUSE_REFRESH_SECONDS:259200}
+
+warehouse:
+  timeout:
+    default-seconds: 60
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [${spring.application.name},%X{traceId:-}] %logger{36} - %msg%n"

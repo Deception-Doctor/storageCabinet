@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!-- 账号、角色、权限组与细权限表由用户权限 SDK 提供，独立库需自建全套 RBAC。 -->
+    <include file="db/changelog/system-rbac.xml" />
+    <include file="db/changelog/warehouse.xml" />
+</databaseChangeLog>

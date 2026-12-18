@@ -1,0 +1,14 @@
+# 本地开发：与 helix 共用同一 MySQL 实例，但使用独立库名和独立账号做权限隔离。
+spring:
+  config:
+    import: optional:file:.env.dev.local[.properties]
+  datasource:
+    url: ${WAREHOUSE_DB_URL:jdbc:mysql://localhost:3306/db_warehouse?useUnicode=true&characterEncoding=utf8}
+    username: ${WAREHOUSE_DB_USERNAME:warehouse}
+    password: ${WAREHOUSE_DB_PASSWORD:}
+  liquibase:
+    enabled: true
+
+logging:
+  level:
+    com.yaowutech.warehouse: DEBUG
